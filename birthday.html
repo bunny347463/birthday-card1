@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday 💗</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffe1ed, #fff0f5, #fbd0e2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: Georgia, serif;
+        }
+
+        .scene {
+            position: relative;
+            width: 340px;
+            height: 440px;
+            perspective: 1200px;
+        }
+
+        .card {
+            position: absolute;
+            width: 100%;
+            height: 300px;
+            top: 80px;
+            background: #f8c5d8;
+            border: 3px solid #fff;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px #bd789b55;
+        }
+
+        .inside {
+            position: absolute;
+            inset: 8px;
+            border: 2px dashed #fff;
+            background: #fff0f5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+            color: #b34e78;
+        }
+
+        .inside h1 {
+            font-size: 29px;
+            color: #d65b91;
+        }
+
+        .inside p {
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+        .cover {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(140deg, #f5a9c6, #e982ad);
+            border: 3px solid white;
+            border-radius: 10px;
+            transform-origin: left;
+            transition: transform 1.5s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            z-index: 3;
+            backface-visibility: hidden;
+        }
+
+        .cover h2 {
+            font-size: 30px;
+            text-shadow: 1px 2px 5px #a64d75;
+        }
+
+        .flowers {
+            font-size: 35px;
+            letter-spacing: 7px;
+            margin: 15px;
+        }
+
+        .cover small {
+            font-size: 14px;
+            letter-spacing: 3px;
+        }
+
+        .card.open .cover {
+            transform: rotateY(-160deg);
+            pointer-events: none;
+        }
+
+        .decor {
+            position: absolute;
+            font-size: 27px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .d1 {
+            top: 15px;
+            left: 10px;
+        }
+
+        .d2 {
+            top: 15px;
+            right: 10px;
+        }
+
+        .d3 {
+            bottom: 10px;
+            left: 10px;
+        }
+
+        .d4 {
+            bottom: 10px;
+            right: 10px;
+        }
+
+        .petal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            font-size: 20px;
+            pointer-events: none;
+            z-index: 10;
+            animation: burst 2.5s ease-out forwards;
+        }
+
+        @keyframes burst {
+            to {
+                transform: translate(var(--x), var(--y)) rotate(720deg) scale(0.2);
+                opacity: 0;
+            }
+        }
+
+        #fireworks {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        .hint {
+            position: absolute;
+            top: 400px;
+            width: 100%;
+            text-align: center;
+            color: #ad4775;
+            font-size: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="fireworks"></canvas>
+
+    <div class="scene">
+        <div class="card" id="card">
+
+            <div class="inside">
+                <div style="font-size:35px">🌸 💗 🌷</div>
+
+                <h1>Happy Birthday!</h1>
+
+                <p>
+                    Chúc mừng sinh nhật em nhoa! 💕
+                    <br><br>
+                    Chúc em tuổi mới học giỏi,
+                    luôn vui vẻ và ngày càng
+                    xinh đẹp hơn nhé! 🌷
+                </p>
+
+                <div style="font-size:30px">
+                    🎂 🌹 💐
+                </div>
+            </div>
+
+            <div class="cover" onclick="openCard()">
+                <div class="flowers">🌹 🌸 🌷</div>
+                <h2>For You 💗</h2>
+                <div class="flowers">🌺 🌼 🌹</div>
+                <small>CLICK TO OPEN</small>
+            </div>
+
+            <span class="decor d1">🌸</span>
+            <span class="decor d2">🌹</span>
+            <span class="decor d3">🌷</span>
+            <span class="decor d4">💐</span>
+
+        </div>
+
+        <div class="hint" id="hint">
+            A little surprise for you ✨
+        </div>
+    </div>
+
+    <script>
+        let opened = false;
+
+        function openCard() {
+            if (opened) return;
+            opened = true;
+
+            document.getElementById("card").classList.add("open");
+            document.getElementById("hint").style.display = "none";
+
+            // Flower explosion
+            const flowers = ["🌸", "🌷", "🌹", "🌺", "💮", "🌼"];
+
+            for (let i = 0; i < 65; i++) {
+                const petal = document.createElement("div");
+                petal.className = "petal";
+                petal.innerText =
+                    flowers[Math.floor(Math.random() * flowers.length)];
+
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 100 + Math.random() * 350;
+
+                petal.style.setProperty("--x",
+                    Math.cos(angle) * distance + "px");
+                petal.style.setProperty("--y",
+                    Math.sin(angle) * distance + "px");
+
+                document.body.appendChild(petal);
+
+                setTimeout(() => petal.remove(), 2600);
+            }
+
+            // Fireworks
+            startFireworks();
+        }
+
+        const canvas = document.getElementById("fireworks");
+        const ctx = canvas.getContext("2d");
+
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        function firework(x, y) {
+            for (let i = 0; i < 65; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 5;
+
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 70,
+                    color: `hsl(${Math.random() * 360},100%,70%)`
+                });
+            }
+        }
+
+        function startFireworks() {
+            for (let i = 0; i < 7; i++) {
+                setTimeout(() => {
+                    firework(
+                        Math.random() * canvas.width,
+                        Math.random() * canvas.height * 0.45
+                    );
+                }, i * 450);
+            }
+
+            animate();
+        }
+
+        let running = false;
+
+        function animate() {
+            if (running) return;
+            running = true;
+
+            function frame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach((p) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.025;
+                    p.life--;
+
+                    ctx.globalAlpha = Math.max(0, p.life / 70);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                particles = particles.filter(p => p.life > 0);
+                ctx.globalAlpha = 1;
+
+                if (particles.length > 0) {
+                    requestAnimationFrame(frame);
+                } else {
+                    running = false;
+                }
+            }
+
+            frame();
+        }
+    </script>
+
+</body>
+
+</html>
